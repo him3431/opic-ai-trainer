@@ -142,6 +142,34 @@ export interface RecordingAttempt {
   feedback?: AIFeedback;
 }
 
+export interface PracticeSession {
+  id?: number;
+  questionId: string;
+  topicId: SurveyCategoryId | (string & {});
+  createdAt: number;
+  durationSec: number;
+  targetPhrasalVerbs: string[];
+  usedPhrasalVerbs: string[];
+  audioBlob?: Blob;
+  mimeType: string;
+  selfCheckPassed: boolean;
+  memo: string;
+}
+
+export type CreatePracticeSessionInput = Omit<PracticeSession, 'id' | 'createdAt'> & {
+  createdAt?: number;
+};
+
+export interface TopicSessionStats {
+  topicId: string;
+  totalSessions: number;
+  passedSessions: number;
+  totalDurationSec: number;
+  avgDurationSec: number;
+  lastPracticedAt: number | null;
+  uniquePhrasalVerbsUsed: string[];
+}
+
 export interface SRSCard {
   id?: number;
   frontKoPrompt: string;
