@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import {
   BookOpen,
+  GraduationCap,
   History,
   Mic,
   Moon,
   Sun,
 } from 'lucide-react';
+import { FoundationsView } from './components/FoundationsView';
 import { HistoryView } from './components/HistoryView';
 import { PracticeStage } from './components/PracticeStage';
 import { VocabView } from './components/VocabView';
 
-type TabId = 'practice' | 'vocab' | 'history';
+type TabId = 'foundations' | 'practice' | 'vocab' | 'history';
 type ThemeMode = 'dark' | 'light';
 
 const THEME_STORAGE_KEY = 'opic-al-trainer-theme';
@@ -21,6 +23,7 @@ const NAV_TABS: {
   labelEn: string;
   icon: typeof Mic;
 }[] = [
+  { id: 'foundations', labelKo: '단어·문장', labelEn: 'Core', icon: GraduationCap },
   { id: 'practice', labelKo: '훈련하기', labelEn: 'Practice', icon: Mic },
   { id: 'vocab', labelKo: '구동사·어휘', labelEn: 'Vocab', icon: BookOpen },
   { id: 'history', labelKo: '녹음 기록', labelEn: 'History', icon: History },
@@ -121,7 +124,7 @@ function App() {
           {/* Mobile Tab Navigation */}
           <nav
             aria-label="모바일 주요 메뉴"
-            className="grid grid-cols-3 gap-1 pb-3 md:hidden"
+            className="grid grid-cols-4 gap-1 pb-3 md:hidden"
           >
             {NAV_TABS.map((tab) => {
               const Icon = tab.icon;
@@ -149,6 +152,7 @@ function App() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        {activeTab === 'foundations' && <FoundationsView />}
         {activeTab === 'practice' && <PracticeStage />}
         {activeTab === 'vocab' && <VocabView />}
         {activeTab === 'history' && <HistoryView />}
