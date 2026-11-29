@@ -6,7 +6,7 @@ import {
   Moon,
   Sun,
 } from 'lucide-react';
-import { HistoryPlaceholder } from './components/HistoryPlaceholder';
+import { HistoryView } from './components/HistoryView';
 import { PracticeStage } from './components/PracticeStage';
 import { VocabView } from './components/VocabView';
 
@@ -151,7 +151,7 @@ function App() {
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         {activeTab === 'practice' && <PracticeStage />}
         {activeTab === 'vocab' && <VocabView />}
-        {activeTab === 'history' && <HistoryPlaceholder />}
+        {activeTab === 'history' && <HistoryView />}
       </main>
     </div>
   );
