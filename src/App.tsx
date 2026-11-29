@@ -7,7 +7,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { HistoryPlaceholder } from './components/HistoryPlaceholder';
-import { PracticePlaceholder } from './components/PracticePlaceholder';
+import { PracticeStage } from './components/PracticeStage';
 import { VocabView } from './components/VocabView';
 
 type TabId = 'practice' | 'vocab' | 'history';
@@ -34,7 +34,7 @@ function getInitialTheme(): ThemeMode {
 }
 
 function App() {
-  const [activeTab, setActiveTab] = useState<TabId>('vocab');
+  const [activeTab, setActiveTab] = useState<TabId>('practice');
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
 
   useEffect(() => {
@@ -149,7 +149,7 @@ function App() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        {activeTab === 'practice' && <PracticePlaceholder />}
+        {activeTab === 'practice' && <PracticeStage />}
         {activeTab === 'vocab' && <VocabView />}
         {activeTab === 'history' && <HistoryPlaceholder />}
       </main>
