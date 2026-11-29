@@ -182,3 +182,44 @@ export interface SRSCard {
   easeFactor: number;   // 기본값 2.5 (최소 1.3)
   nextReviewAt: number; // Timestamp (ms)
 }
+
+export type CoreWordCategory =
+  | 'DAILY_ROUTINE'
+  | 'FEELING_DESC'
+  | 'PLACE_TRAVEL'
+  | 'LEISURE_MEDIA'
+  | 'PEOPLE_WORK'
+  | 'FOOD_CAFE'
+  | 'HEALTH_EXERCISE'
+  | 'PAST_EVENT'
+  | 'OPINION_COMPARE'
+  | 'CONNECTOR_ACTION';
+
+export interface CoreWord {
+  id: string;
+  word: string;
+  pos: string;
+  meaningKo: string;
+  category: CoreWordCategory;
+  exampleEn: string;
+}
+
+export type SentencePatternCategory =
+  | 'OPINION'
+  | 'DESCRIPTION'
+  | 'ROUTINE'
+  | 'PAST_STORY'
+  | 'FEELING_REASON'
+  | 'COMPARISON'
+  | 'ROLEPLAY';
+
+export interface SentencePattern {
+  id: string;
+  pattern: string;
+  meaningKo: string;
+  category: SentencePatternCategory;
+  opicRecommended: boolean;
+  opicUseCaseKo: string;
+  exampleEn: string;
+  exampleKo: string;
+}
