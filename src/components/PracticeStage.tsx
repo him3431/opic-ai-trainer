@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -226,17 +226,21 @@ export function PracticeStage() {
   const isBusyRecording =
     recorder.status === 'recording' || recorder.status === 'requesting';
 
+  const { resetRecording } = recorder;
+  const { reset: resetTimer } = timer;
+  const { reset: resetMatcher } = matcher;
+
   const resetAttemptState = useCallback(() => {
-    recorder.resetRecording();
-    timer.reset();
-    matcher.reset();
+    resetRecording();
+    resetTimer();
+    resetMatcher();
     setDismissedDetectedIds([]);
     setCheckDuration(false);
     setCheckPhrasalVerb(false);
     setMemo('');
     setSavedSessionId(null);
     setSaveError(null);
-  }, [recorder, timer, matcher]);
+  }, [resetRecording, resetTimer, resetMatcher]);
 
   const applyQuestion = useCallback(
     (nextQuestion: Question, preferRecommended = true) => {
@@ -330,13 +334,21 @@ export function PracticeStage() {
     matcher.stopListening();
   };
 
+  const latestSelfCheckRef = useRef({
+    isStage1Passed: false,
+    usedPvCount: 0,
+  });
+  latestSelfCheckRef.current = {
+    isStage1Passed: timer.isStage1Passed,
+    usedPvCount: effectiveCheckedPvIds.length,
+  };
+
   // 녹음이 완료(stopped)되면 측정된 시간과 미션 구동사 사용 여부로 체크리스트 초기값 반영
   useEffect(() => {
     if (recorder.status === 'stopped') {
-      setCheckDuration(timer.isStage1Passed);
-      setCheckPhrasalVerb(effectiveCheckedPvIds.length >= 1);
+      setCheckDuration(latestSelfCheckRef.current.isStage1Passed);
+      setCheckPhrasalVerb(latestSelfCheckRef.current.usedPvCount >= 1);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recorder.status]);
 
   const handleSaveSession = async () => {

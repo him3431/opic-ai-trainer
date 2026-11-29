@@ -95,6 +95,7 @@ export function useAudioRecorder(): UseAudioRecorderResult {
   const chunksRef = useRef<Blob[]>([]);
   const audioUrlRef = useRef<string | null>(null);
   const isMountedRef = useRef<boolean>(true);
+  const isRequestingRef = useRef<boolean>(false);
 
   const releaseStream = useCallback(() => {
     const stream = mediaStreamRef.current;
@@ -145,6 +146,10 @@ export function useAudioRecorder(): UseAudioRecorderResult {
   }, [detachAndStopRecorder, releaseStream, revokeAudioUrl]);
 
   const startRecording = useCallback(async (): Promise<boolean> => {
+    if (isRequestingRef.current) {
+      return false;
+    }
+
     if (!isAudioRecordingSupported()) {
       setError(
         '현재 브라우저는 오디오 녹음(MediaRecorder)을 지원하지 않습니다. 최신 Chrome, Edge, Safari 브라우저를 사용해 주세요.',
@@ -152,6 +157,8 @@ export function useAudioRecorder(): UseAudioRecorderResult {
       setStatus('error');
       return false;
     }
+
+    isRequestingRef.current = true;
 
     // 이전 녹음 리소스 정리
     detachAndStopRecorder();
@@ -168,11 +175,14 @@ export function useAudioRecorder(): UseAudioRecorderResult {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (err) {
+      isRequestingRef.current = false;
       if (!isMountedRef.current) return false;
       setError(resolveRecorderErrorMessage(err));
       setStatus('error');
       return false;
     }
+
+    isRequestingRef.current = false;
 
     // 권한 요청 대기 중 컴포넌트가 언마운트된 경우 즉시 스트림 해제
     if (!isMountedRef.current) {
