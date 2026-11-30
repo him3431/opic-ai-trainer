@@ -48,7 +48,24 @@ function App() {
       root.classList.remove('dark');
     }
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute(
+        'content',
+        theme === 'dark' ? '#020617' : '#ffffff',
+      );
+    }
   }, [theme]);
+
+  useEffect(() => {
+    // 모바일 브라우저의 자동 저장소 정리(IndexedDB 초기화)로부터 녹음 데이터 보호 요청
+    if (typeof navigator !== 'undefined' && navigator.storage?.persist) {
+      navigator.storage.persist().catch(() => {
+        // 권한 미지원 또는 거부 시 무시
+      });
+    }
+  }, []);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
@@ -57,7 +74,7 @@ function App() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
       {/* Top Header & Navigation */}
-      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/85">
+      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/85 pt-[env(safe-area-inset-top)] backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/85">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <div className="flex h-16 items-center justify-between gap-4">
             {/* Brand */}
@@ -151,7 +168,7 @@ function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-5xl px-4 pt-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-8">
         {activeTab === 'foundations' && <FoundationsView />}
         {activeTab === 'practice' && <PracticeStage />}
         {activeTab === 'vocab' && <VocabView />}

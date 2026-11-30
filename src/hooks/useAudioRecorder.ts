@@ -92,12 +92,40 @@ export function useAudioRecorder(): UseAudioRecorderResult {
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const audioUrlRef = useRef<string | null>(null);
   const isMountedRef = useRef<boolean>(true);
   const isRequestingRef = useRef<boolean>(false);
 
+  const releaseWakeLock = useCallback(() => {
+    const sentinel = wakeLockRef.current;
+    if (sentinel) {
+      wakeLockRef.current = null;
+      sentinel.release().catch(() => {
+        // 이미 해제된 경우 무시
+      });
+    }
+  }, []);
+
+  const acquireWakeLock = useCallback(async () => {
+    if (
+      typeof navigator === 'undefined' ||
+      !('wakeLock' in navigator) ||
+      !navigator.wakeLock?.request
+    ) {
+      return;
+    }
+    try {
+      releaseWakeLock();
+      wakeLockRef.current = await navigator.wakeLock.request('screen');
+    } catch {
+      // 배터리 절약 모드 등 미지원 환경에서는 조용히 무시
+    }
+  }, [releaseWakeLock]);
+
   const releaseStream = useCallback(() => {
+    releaseWakeLock();
     const stream = mediaStreamRef.current;
     if (stream) {
       for (const track of stream.getTracks()) {
@@ -105,7 +133,7 @@ export function useAudioRecorder(): UseAudioRecorderResult {
       }
       mediaStreamRef.current = null;
     }
-  }, []);
+  }, [releaseWakeLock]);
 
   const revokeAudioUrl = useCallback(() => {
     if (audioUrlRef.current) {
@@ -247,6 +275,7 @@ export function useAudioRecorder(): UseAudioRecorderResult {
 
     try {
       recorder.start();
+      void acquireWakeLock();
       setStatus('recording');
       return true;
     } catch (err) {
@@ -256,7 +285,7 @@ export function useAudioRecorder(): UseAudioRecorderResult {
       setStatus('error');
       return false;
     }
-  }, [detachAndStopRecorder, releaseStream, revokeAudioUrl]);
+  }, [acquireWakeLock, detachAndStopRecorder, releaseStream, revokeAudioUrl]);
 
   const stopRecording = useCallback(() => {
     const recorder = mediaRecorderRef.current;

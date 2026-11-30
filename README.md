@@ -44,6 +44,24 @@ npx tsc --noEmit && npm run build
 
 ---
 
+## 스마트폰에서 앱처럼 실행하기 (PWA & 무료 배포)
+
+마이크 녹음(`MediaRecorder`)과 음성 인식(`Web Speech API`)은 스마트폰 브라우저 보안 정책상 **반드시 `HTTPS` 주소**에서 실행해야 합니다.
+
+### 1) GitHub Pages로 자동 배포 (추천)
+1. 코드를 `main` 브랜치에 `git push`합니다.
+2. GitHub 저장소의 **Settings → Pages → Build and deployment → Source**를 **`GitHub Actions`**로 선택합니다.
+3. 배포 완료 후 `https://<계정명>.github.io/opic-ai-trainer/` 주소로 스마트폰에서 접속합니다.
+
+*(Vercel 또는 Cloudflare Pages에 저장소를 연결해 배포해도 별도 설정 없이 바로 작동합니다.)*
+
+### 2) 스마트폰 홈 화면에 앱으로 설치 (오프라인 지원)
+- **iOS (Safari)**: 배포 주소 접속 → 하단 **공유** 버튼 → **`홈 화면에 추가`**
+- **Android (Chrome)**: 배포 주소 접속 → 우측 상단 **메뉴(⋮)** → **`홈 화면에 추가` (또는 앱 설치)**
+- 설치 후 상단 주소창 없는 전체 화면으로 실행되며, 오프라인 환경에서도 발화 훈련과 녹음이 가능합니다.
+
+---
+
 ## 1단계 발화 훈련 사용법 (Exit Gate 루틴)
 
 1. **어휘 예열 (`구동사·어휘` 탭)**
